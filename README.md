@@ -7,7 +7,7 @@ anomaly detection and a recommender, an LLM support assistant, and a served,
 monitored API. All data is synthetic and produced by `data/generate_data.py`;
 no real Zomato data, policy or system is involved.
 
-> Status: Parts A and B complete. Parts C to E are in progress; this README grows with them.
+> Status: Parts A, B and C complete. Parts D and E are in progress; this README grows with them.
 
 ## Environment
 
@@ -23,13 +23,14 @@ no real Zomato data, policy or system is involved.
 | 3 | `PYTHONPATH=. python scripts/partB_eta.py` | `Chosen model: R06 lasso_gridsearch_best \| FINAL test RMSE 5.559, MAE 4.149, R2 0.8579 \| reduction vs baseline 62.3% (target 30%) -> MET` |
 | 4 | `PYTHONPATH=. python scripts/partB_cancel.py` | `Saved models/cancel_pipeline.joblib (3.5 KB, first step build_features) and models/cancel_threshold.json (threshold 0.12)` |
 | 5 | `PYTHONPATH=. python scripts/partB_neural.py` | `Stage 3 neural network       thr 0.59 \| PR-AUC 0.2871 \| recall 0.592 \| precision 0.190 \| cost INR 5694.0/1000` |
+| 6 | `PYTHONPATH=. python scripts/partC_customer_intelligence.py` | `Ratings 19694, sparsity 0.9179 \| test RMSE: global mean 1.1751, item-based 1.0055` |
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `data/` | the generator, every file it writes, and the Part A split files |
-| `src/` | importable modules: `cleaning.py`, `features.py`, `report_utils.py` |
+| `src/` | importable modules: `cleaning.py`, `features.py`, `customer_intel.py`, `report_utils.py` |
 | `scripts/` | one runnable script per Part / stage (`partA_*.py`, `partB_*.py`, ...) |
 | `reports/` | one Markdown report per Part / stage |
 | `experiments/` | `experiment_log.csv` (Part B Stage 1) |
