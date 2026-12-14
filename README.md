@@ -7,7 +7,7 @@ anomaly detection and a recommender, an LLM support assistant, and a served,
 monitored API. All data is synthetic and produced by `data/generate_data.py`;
 no real Zomato data, policy or system is involved.
 
-> Status: Parts A, B and C complete. Parts D and E are in progress; this README grows with them.
+> Status: Parts A, B and C complete; Part D (triage, index, retrievers) in progress; Part E to come.
 
 ## Environment
 
@@ -24,6 +24,18 @@ no real Zomato data, policy or system is involved.
 | 4 | `PYTHONPATH=. python scripts/partB_cancel.py` | `Saved models/cancel_pipeline.joblib (3.5 KB, first step build_features) and models/cancel_threshold.json (threshold 0.12)` |
 | 5 | `PYTHONPATH=. python scripts/partB_neural.py` | `Stage 3 neural network       thr 0.59 \| PR-AUC 0.2871 \| recall 0.592 \| precision 0.190 \| cost INR 5694.0/1000` |
 | 6 | `PYTHONPATH=. python scripts/partC_customer_intelligence.py` | `Ratings 19694, sparsity 0.9179 \| test RMSE: global mean 1.1751, item-based 1.0055` |
+| 7 | `PYTHONPATH=. python scripts/partD_triage.py` | `few-shot   accuracy 0.93 \| invalid outputs 0.07` |
+| 8 | `PYTHONPATH=. python scripts/partD_build_index.py` | `Chroma collection 'help_center' (metadata {'hnsw:space': 'cosine'}) holds 18 documents` |
+| 9 | `PYTHONPATH=. python scripts/partD_retrieval.py` | table of ranks, then Hit Rate@3 0.75 and MRR 0.6224 / 0.6120 per retriever |
+
+## Free-path choices (Part D)
+
+The project was built on a machine where huggingface.co could not be reached, so the brief's documented fallbacks are used:
+
+- **Language model:** a deterministic stub with the same function signature as the local Qwen 2.5 0.5B Instruct path (`app/llm.py`): keyword rules for triage, the top retrieved policy text for answers, a word-overlap scorer for the judge. On a machine that can download the model, `USE_LOCAL_LLM=1` switches to Qwen through transformers (greedy decoding).
+- **Embeddings:** TF-IDF vectors with cosine similarity stand in for all-MiniLM-L6-v2 and are labelled "dense (TF-IDF stand-in)" in every table (`USE_SENTENCE_TRANSFORMERS=1` uses MiniLM if it can be loaded).
+- **Cross-encoder:** none could be downloaded, so re-ranked row (d) is reported as identical to hybrid row (c) (`USE_CROSS_ENCODER=1` tries `cross-encoder/ms-marco-MiniLM-L-6-v2`).
+- **Vector store:** ChromaDB in-process at `chroma_store/` (gitignored; rebuild with `scripts/partD_build_index.py`).
 
 ## Repository layout
 
