@@ -82,7 +82,8 @@ class Embedder:
                 self.kind = "tfidf"
         if self.kind == "tfidf":
             from sklearn.feature_extraction.text import TfidfVectorizer
-            self.model = TfidfVectorizer(token_pattern=r"[a-z0-9]+", lowercase=True, norm="l2").fit(docs)
+            self.model = TfidfVectorizer(token_pattern=r"[a-z0-9]+", lowercase=True, norm="l2",
+                                         stop_words="english").fit(docs)  # drop function words
 
     @property
     def label(self) -> str:

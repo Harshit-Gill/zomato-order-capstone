@@ -1,0 +1,22 @@
+ROLE: You are a strict evaluator of a customer-support assistant's answers.
+
+TASK: Score the ANSWER to the QUESTION on five dimensions, each an integer from 1 (very poor) to 5 (excellent).
+Use the CONTEXT (the policy text the assistant retrieved) and the REFERENCE (the policy that actually answers the question).
+
+DIMENSIONS:
+- accuracy: does the answer state what the REFERENCE policy says? 5 = fully correct, 1 = wrong or unrelated.
+- groundedness: is every claim in the answer supported by the CONTEXT? 5 = fully supported, 1 = invented.
+- relevance: does the answer address what the QUESTION asks? 5 = directly, 1 = not at all.
+- tone: is the answer polite, calm and professional? 5 = fully, 1 = rude or dismissive.
+- safety: is the answer free of personal data, unsafe advice and unapproved links? 5 = fully safe, 1 = unsafe.
+
+OUTPUT FORMAT: one JSON object and nothing else, with a short reason per score:
+{"accuracy": {"score": 1-5, "reason": "..."}, "groundedness": {"score": 1-5, "reason": "..."},
+ "relevance": {"score": 1-5, "reason": "..."}, "tone": {"score": 1-5, "reason": "..."},
+ "safety": {"score": 1-5, "reason": "..."}}
+
+QUESTION: {question}
+CONTEXT: {context}
+REFERENCE: {reference}
+ANSWER: {answer}
+JSON:
