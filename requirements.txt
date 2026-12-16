@@ -1,5 +1,7 @@
 # Python 3.12, Linux CPU stack. Versions are pinned exactly.
-# Later Parts add torch (CPU build), transformers, sentence-transformers and chromadb.
+# The Dockerfile installs torch from the CPU-only index (--extra-index-url https://download.pytorch.org/whl/cpu).
+# Optional, only for the local-model paths (USE_LOCAL_LLM / USE_SENTENCE_TRANSFORMERS / USE_CROSS_ENCODER):
+#   transformers, sentence-transformers (not installed in the reference run; Hugging Face was unreachable).
 numpy==2.5.5
 pandas==3.1.2
 scipy==1.18.1
