@@ -7,12 +7,11 @@ anomaly detection and a recommender, an LLM support assistant, and a served,
 monitored API. All data is synthetic and produced by `data/generate_data.py`;
 no real Zomato data, policy or system is involved.
 
-> Status: Parts A to D complete; Part E (serving, MLOps, responsible AI) to come.
-
 ## Environment
 
 - Python 3.12 on Linux (CPU only). Exact versions are pinned in `requirements.txt`.
-- Install: `python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
+- Install: `python -m venv .venv && source .venv/bin/activate && pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt` (the extra index gives the CPU-only PyTorch build).
+- Stack used for every number in the reports: NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, XGBoost 3.4.1, PyTorch 2.15.0, ChromaDB 1.5.9 (Linux x86-64).
 
 ## Reproduce everything (run from the repository root)
 
@@ -28,8 +27,27 @@ no real Zomato data, policy or system is involved.
 | 8 | `PYTHONPATH=. python scripts/partD_build_index.py` | `Chroma collection 'help_center' (metadata {'hnsw:space': 'cosine'}) holds 18 documents` |
 | 9 | `PYTHONPATH=. python scripts/partD_retrieval.py` | table of ranks, then Hit Rate@3 and MRR per retriever (hybrid best: 0.75, 0.6771) |
 | 10 | `PYTHONPATH=. python scripts/partD_assistant_eval.py` | `Threshold sweep -> chosen 0.25 (combined rate 0.8333) \| LLM back-end: stub` |
+| 11 | `PYTHONPATH=. python tests/api_checks.py` | `ALL API CHECKS PASSED` |
+| 12 | `PYTHONPATH=. python mlops/pipeline_gates.py` | `ALL GATES PASSED` (exit status 0) |
+| 13 | `PYTHONPATH=. python scripts/partE_load_test.py` | `200 requests: P50 ... ms, P95 ... ms, P99 ... ms \| counter: 200 predictions, 0 errors \| gauge: ...` |
+| 14 | `PYTHONPATH=. python scripts/partE_drift.py` | `Missing weather: train 193 of 9568, test 46 of 2392 \| heavy_rain in test 184 -> 598 after relabelling 414 rows` |
+| 15 | `PYTHONPATH=. python scripts/partE_responsible_ai.py` | `Demographic parity difference 0.0622 \| equal-opportunity difference 0.1407 \| selection ratio 0.6667 (FLAGGED (< 0.80))` |
 
-## Free-path choices (Part D)
+Steps 3 to 15 depend on the files written by the earlier steps, so run them in this order. Step 8 must run before 9, 10, 11 and 13 (it builds the gitignored Chroma store).
+
+## Running the API (for a new engineer)
+
+```
+pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+PYTHONPATH=. python scripts/partD_build_index.py      # builds chroma_store/ for /support/ask
+PYTHONPATH=. uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
+Then open `/docs` on port 8000 for the interactive API page, or call `GET /health`, `GET /info`, `POST /predict/eta`, `POST /predict/cancel-risk` (same JSON body: `restaurant_id, order_ts "YYYY-MM-DD HH:MM", city, items, order_value_inr, distance_km, rider_load, weather, payment_mode, promo_used`) and `POST /support/ask` (`{"question": "..."}`). Every request writes one line to `logs/predictions.jsonl`.
+
+With Docker: `docker build -t order-intelligence-api .` then `docker run --rm -p 8000:8000 order-intelligence-api`. Docker could not be run on the build machine (see `docs/verification_log.md`), so the Dockerfile was not executed there; the API was verified with Uvicorn and FastAPI's TestClient.
+
+## Free-path choices
 
 The project was built on a machine where huggingface.co could not be reached, so the brief's documented fallbacks are used:
 
@@ -37,18 +55,27 @@ The project was built on a machine where huggingface.co could not be reached, so
 - **Embeddings:** TF-IDF vectors (English stop-words removed) with cosine similarity stand in for all-MiniLM-L6-v2 and are labelled "dense (TF-IDF stand-in)" in every table (`USE_SENTENCE_TRANSFORMERS=1` uses MiniLM if it can be loaded).
 - **Cross-encoder:** none could be downloaded, so re-ranked row (d) is reported as identical to hybrid row (c) (`USE_CROSS_ENCODER=1` tries `cross-encoder/ms-marco-MiniLM-L-6-v2`).
 - **Vector store:** ChromaDB in-process at `chroma_store/` (gitignored; rebuild with `scripts/partD_build_index.py`).
+- **Docker:** not available on the build machine; Dockerfile written and committed, API run with Uvicorn instead.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `data/` | the generator, every file it writes, and the Part A split files |
-| `src/` | importable modules: `cleaning.py`, `features.py`, `customer_intel.py`, `report_utils.py` |
-| `scripts/` | one runnable script per Part / stage (`partA_*.py`, `partB_*.py`, ...) |
+| `data/` | `generate_data.py` and every file it writes; `train.csv`, `test.csv`, `train_imputed.csv`, `test_imputed.csv` (Part A); `oos_questions.json` and `human_grades.json` (Part D) |
+| `src/` | importable modules: `cleaning.py` (Part A), `features.py` (`build_features`, preprocessing), `customer_intel.py` (Part C), `report_utils.py` |
+| `scripts/` | `partA_clean_and_audit.py`, `partB_eta.py`, `partB_cancel.py`, `partB_neural.py`, `partC_customer_intelligence.py`, `partD_triage.py`, `partD_build_index.py`, `partD_retrieval.py`, `partD_assistant_eval.py`, `partE_load_test.py`, `partE_drift.py`, `partE_responsible_ai.py` |
 | `reports/` | one Markdown report per Part / stage |
 | `experiments/` | `experiment_log.csv` (Part B Stage 1) |
-| `models/` | saved pipelines, threshold and network weights |
-| `prompts/`, `app/`, `guardrails/`, `mlops/`, `tests/`, `docs/` | Parts D and E |
+| `models/` | `eta_pipeline.joblib`, `cancel_pipeline.joblib`, `cancel_threshold.json`, `cancel_mlp.pt` |
+| `prompts/` | `triage_zero_shot.txt`, `triage_few_shot.txt`, `rag_answer.txt`, `judge_rubric.txt` |
+| `app/` | `main.py` (FastAPI), `llm.py`, `triage.py`, `retrieval.py`, `assistant.py` |
+| `guardrails/` | `input_guard.py`, `output_guard.py` |
+| `mlops/` | `pipeline_gates.py`, `monitoring.py`, `drift.py` |
+| `tests/` | `api_checks.py` |
+| `docs/` | `verification_log.md`, `model_card_eta.md`, `model_card_cancel_risk.md`, `decisions.md` |
+| `logs/`, `chroma_store/` | created at run time, gitignored |
+
+Each report mixes generated tables (between `<!-- BEGIN AUTO:... -->` markers, rewritten whenever the script runs) with written analysis outside the markers.
 
 ## Data dictionary
 
