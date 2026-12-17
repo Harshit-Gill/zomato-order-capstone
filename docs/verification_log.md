@@ -163,3 +163,53 @@ Per endpoint (ms):
 **Why P99 matters more than the average:** the average hides the slow tail.
 P99 is the wait that one customer in a hundred actually gets, and at
 thousands of orders per hour that is many customers every hour.
+
+## 5. Fresh-clone reproduction run (17 Dec 2026)
+
+The public repository was cloned into an empty folder and all fifteen README
+commands were run in order (Python 3.12 with the pinned requirements). For
+each command, the exit status, run time and last printed line are shown.
+
+```
+$ git clone https://github.com/Harshit-Gill/zomato-order-intelligence-v2 fresh && cd fresh
+$ python data/generate_data.py   [exit 0, 1s]
+interactions: 19694 sparsity: 0.9179 | tickets 600 | docs 18 | golden 16
+$ PYTHONPATH=. python scripts/partA_clean_and_audit.py   [exit 0, 2s]
+Report tables written to reports/partA_data_audit.md
+$ PYTHONPATH=. python scripts/partB_eta.py   [exit 0, 52s]
+Report tables written to reports/partB_eta_model.md
+$ PYTHONPATH=. python scripts/partB_cancel.py   [exit 0, 14s]
+Report tables written to reports/partB_cancel_risk.md
+$ PYTHONPATH=. python scripts/partB_neural.py   [exit 0, 56s]
+Report tables written to reports/partB_neural_challenger.md
+$ PYTHONPATH=. python scripts/partC_customer_intelligence.py   [exit 0, 3s]
+Report tables written to reports/partC_customer_intelligence.md
+$ PYTHONPATH=. python scripts/partD_triage.py   [exit 0, 1s]
+Report tables written to reports/partD_support_assistant.md
+$ PYTHONPATH=. python scripts/partD_build_index.py   [exit 0, 5s]
+Metadata-filtered query (category = RF): ZPOL-RF-03 0.3059, ZPOL-RF-01 0.0000, ZPOL-RF-02 0.0000
+$ PYTHONPATH=. python scripts/partD_retrieval.py   [exit 0, 2s]
+Report tables written to reports/partD_support_assistant.md
+$ PYTHONPATH=. python scripts/partD_assistant_eval.py   [exit 0, 2s]
+Report tables written to reports/partD_support_assistant.md
+$ PYTHONPATH=. python tests/api_checks.py   [exit 0, 3s]
+ALL API CHECKS PASSED
+$ PYTHONPATH=. python mlops/pipeline_gates.py   [exit 0, 1s]
+ALL GATES PASSED
+$ PYTHONPATH=. python scripts/partE_load_test.py   [exit 0, 5s]
+200 requests: P50 8.19 ms, P95 12.69 ms, P99 18.23 ms | counter: 200 predictions, 0 errors | gauge: 0.17 of the last 100 cancel-risk predictions flagged
+$ PYTHONPATH=. python scripts/partE_drift.py   [exit 0, 2s]
+              weather (categorical)           NaN         NaN          4 0.2326 significant drift
+$ PYTHONPATH=. python scripts/partE_responsible_ai.py   [exit 0, 2s]
+  high    [0.33, 1.00)             human support call             21.74                    10.03                 0.46                                  1304.35
+$ git status --short
+ M docs/verification_log.md
+```
+
+**Result:** every command exits with status 0. Afterwards `git status` shows
+that every regenerated data file, split, model file, experiment log and report
+is **byte-identical** to the committed version. The only change is the
+latency table in this log, because timings differ from run to run (this run:
+P50 8.19 ms, P95 12.69 ms, P99 18.23 ms). The whole pipeline takes about
+2.5 minutes on a CPU-only machine.
+

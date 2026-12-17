@@ -29,11 +29,11 @@ no real Zomato data, policy or system is involved.
 | 10 | `PYTHONPATH=. python scripts/partD_assistant_eval.py` | `Threshold sweep -> chosen 0.25 (combined rate 0.8333) \| LLM back-end: stub` |
 | 11 | `PYTHONPATH=. python tests/api_checks.py` | `ALL API CHECKS PASSED` |
 | 12 | `PYTHONPATH=. python mlops/pipeline_gates.py` | `ALL GATES PASSED` (exit status 0) |
-| 13 | `PYTHONPATH=. python scripts/partE_load_test.py` | `200 requests: P50 ... ms, P95 ... ms, P99 ... ms \| counter: 200 predictions, 0 errors \| gauge: ...` |
+| 13 | `PYTHONPATH=. python scripts/partE_load_test.py` | `200 requests: P50 8.19 ms, P95 12.69 ms, P99 18.23 ms \| counter: 200 predictions, 0 errors \| gauge: 0.17 of the last 100 cancel-risk predictions flagged` (timings vary by machine) |
 | 14 | `PYTHONPATH=. python scripts/partE_drift.py` | `Missing weather: train 193 of 9568, test 46 of 2392 \| heavy_rain in test 184 -> 598 after relabelling 414 rows` |
 | 15 | `PYTHONPATH=. python scripts/partE_responsible_ai.py` | `Demographic parity difference 0.0622 \| equal-opportunity difference 0.1407 \| selection ratio 0.6667 (FLAGGED (< 0.80))` |
 
-Steps 3 to 15 depend on the files written by the earlier steps, so run them in this order. Step 8 must run before 9, 10, 11 and 13 (it builds the gitignored Chroma store).
+A full run from a fresh clone takes about 2.5 minutes on a CPU and reproduces every committed file byte for byte (see `docs/verification_log.md`, section 5). Steps 3 to 15 depend on the files written by the earlier steps, so run them in this order. Step 8 must run before 9, 10, 11 and 13 (it builds the gitignored Chroma store).
 
 ## Running the API (for a new engineer)
 
