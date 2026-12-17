@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Intelligence Platform</title>
+<meta name="claude:search" content="An interactive workspace for a food-delivery machine-learning capstone. People enter an order to get a delivery-time estimate and a cancellation-risk score from the project's own models, chat with a guarded support assistant that can run a small language model in the browser, and browse the customer segments, data audit and serving, drift and fairness results. A sidebar app with a warm paper background, serif headings and blue and orange charts, in light and dark themes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="side" aria-label="Sections">
+    <a class="brand" href="#overview">
+      <span class="mark" aria-hidden="true">OI</span>
+      <span class="brand-text"><strong>Order Intelligence</strong><small>Capstone workspace</small></span>
+    </a>
+    <nav id="nav">
+      <p class="nav-h">Tools</p>
+      <a href="#overview" data-page="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zm0 7h6v-5H4zm10 0h6v-9h-6zm0-16v5h6V4z"/></svg><span>Overview</span></a>
+      <a href="#eta" data-page="eta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm1-13h-2v6l5 3 1-1.6-4-2.4z"/></svg><span>Delivery time</span></a>
+      <a href="#cancel" data-page="cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22zm0 4.5L19.5 19h-15zM11 10v4h2v-4zm0 6v2h2v-2z"/></svg><span>Cancellation risk</span></a>
+      <a href="#support" data-page="support"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H7l-3 3zm2 2v8.2L6.2 14H18V6z"/></svg><span>AI support</span></a>
+      <p class="nav-h">Results</p>
+      <a href="#customers" data-page="customers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-7 1.7-7 4v3h14v-3c0-2.3-3.7-4-7-4zm8-2a3 3 0 1 0 0-6v6zm1 2.2c1.8.6 4 1.7 4 3.8v3h-4v-3c0-1.5-.4-2.8 0-3.8z"/></svg><span>Customer insights</span></a>
+      <a href="#data" data-page="data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 3 4.6 3 6.5v11C3 19.4 7 21 12 21s9-1.6 9-3.5v-11C21 4.6 17 3 12 3zm0 2c4.4 0 7 1.2 7 1.5S16.4 8 12 8 5 6.8 5 6.5 7.6 5 12 5zm7 12.5c0 .3-2.6 1.5-7 1.5s-7-1.2-7-1.5v-2.3c1.6.8 4.2 1.3 7 1.3s5.4-.5 7-1.3zm0-5c0 .3-2.6 1.5-7 1.5s-7-1.2-7-1.5V9.2C6.6 10 9.2 10.5 12 10.5s5.4-.5 7-1.3z"/></svg><span>Data audit</span></a>
+      <a href="#system" data-page="system"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h4l3-8 4 14 3-6h4v-2h-5.2L14 13.5 10 1 6 11H3z"/></svg><span>System health</span></a>
+    </nav>
+    <p class="side-foot">Every model runs in this page. Nothing you type leaves your browser, except the one-time AI model download if you choose it.</p>
+  </aside>
+
+  <div class="workspace">
+    <header class="top">
+      <div class="crumb"><span>Workspace</span><strong id="crumb">Overview</strong></div>
+      <span class="status"><i></i>Models loaded in browser</span>
+      <button id="theme" class="ghost" type="button" aria-label="Switch colour theme">Dark</button>
+    </header>
+
+    <main id="main" tabindex="-1">
+
+      <!-- OVERVIEW -->
+      <section class="page" id="page-overview" data-title="Overview">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">Food delivery · ML · LLM support · MLOps</p>
+            <h1>Every order, estimated, risk-checked and answered.</h1>
+            <p class="lede">The project's saved models and support assistant, running live in your browser, with the results behind every decision.</p>
+            <div class="cta">
+              <a class="btn" href="#eta">Estimate a delivery</a>
+              <a class="btn alt" href="#cancel">Check cancellation risk</a>
+              <a class="btn alt" href="#support">Ask the assistant</a>
+            </div>
+          </div>
+          <div class="hero-demo card" id="hero-demo"></div>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <h2 class="band-h">Tools in this workspace</h2>
+        <div class="tiles" id="tiles"></div>
+        <div class="card decisions" id="decisions"></div>
+      </section>
+
+      <!-- ETA -->
+      <section class="page" id="page-eta" data-title="Delivery time" hidden>
+        <header class="page-head"><p class="eyebrow">Part B · Stage 1 · Lasso regression</p><h1>When will this order arrive?</h1>
+          <p class="lede">Change the order and the estimate updates instantly. This is the saved model, <code>models/eta_pipeline.joblib</code>, running in the browser.</p></header>
+        <div class="tool">
+          <form class="card order-form" id="eta-form" autocomplete="off"></form>
+          <div class="result-col">
+            <div class="card result" id="eta-result" aria-live="polite"></div>
+            <div class="card" id="eta-scen"></div>
+          </div>
+        </div>
+        <h2 class="band-h">How this model was chosen</h2>
+        <div class="grid">
+          <figure class="card span2" id="eta-runs"></figure>
+          <figure class="card" id="eta-knn"></figure>
+          <figure class="card" id="eta-alpha"></figure>
+          <figure class="card" id="eta-imp"></figure>
+          <figure class="card" id="eta-band"></figure>
+        </div>
+      </section>
+
+      <!-- CANCEL -->
+      <section class="page" id="page-cancel" data-title="Cancellation risk" hidden>
+        <header class="page-head"><p class="eyebrow">Part B · Stages 2 &amp; 3 · logistic regression</p><h1>Will this order be cancelled?</h1>
+          <p class="lede">The saved classifier, <code>models/cancel_pipeline.joblib</code>, with the cost-based threshold of 0.12 and the human-oversight bands from Part E.</p></header>
+        <div class="tool">
+          <form class="card order-form" id="cancel-form" autocomplete="off"></form>
+          <div class="result-col">
+            <div class="card result" id="cancel-result" aria-live="polite"></div>
+            <div class="card" id="cancel-scen"></div>
+          </div>
+        </div>
+        <h2 class="band-h">How the threshold and model were chosen</h2>
+        <p class="band-p">Only 6.5% of orders are cancelled, so accuracy is useless: a model that never flags anything scores <span id="dummy-acc"></span>.</p>
+        <div class="grid">
+          <figure class="card span2 interactive" id="c-threshold"></figure>
+          <figure class="card" id="c-approaches"></figure>
+          <figure class="card" id="c-shap"></figure>
+          <figure class="card" id="c-nn"></figure>
+          <figure class="card" id="c-tree"></figure>
+        </div>
+      </section>
+
+      <!-- SUPPORT -->
+      <section class="page" id="page-support" data-title="AI support" hidden>
+        <header class="page-head"><p class="eyebrow">Part D · grounded assistant with guardrails</p><h1>Ask the support assistant.</h1>
+          <p class="lede">Every message goes through the project's own pipeline: injection and harm checks, policy search, a refusal threshold, then the answer and an output filter.</p></header>
+        <div class="chat-wrap">
+          <div class="card chat">
+            <div class="ai-bar" id="ai-bar"></div>
+            <div class="msgs" id="msgs" aria-live="polite"></div>
+            <div class="chips" id="chips"></div>
+            <form class="composer" id="composer">
+              <label class="sr" for="ask">Your question</label>
+              <textarea id="ask" rows="1" placeholder="Ask about refunds, delays, payments, your account…"></textarea>
+              <button class="btn" type="submit" id="send">Send</button>
+            </form>
+          </div>
+          <aside class="card trace" id="trace"></aside>
+        </div>
+        <h2 class="band-h">How the assistant was evaluated</h2>
+        <div class="grid">
+          <figure class="card" id="d-retrievers"></figure>
+          <figure class="card" id="d-sweep"></figure>
+          <figure class="card span2" id="d-ranks"></figure>
+          <figure class="card" id="d-guard"></figure>
+          <figure class="card" id="d-triage"></figure>
+          <figure class="card" id="d-judge"></figure>
+          <figure class="card" id="d-human"></figure>
+          <figure class="card span2" id="d-output"></figure>
+        </div>
+      </section>
+
+      <!-- CUSTOMERS -->
+      <section class="page" id="page-customers" data-title="Customer insights" hidden>
+        <header class="page-head"><p class="eyebrow">Part C</p><h1>Who orders, what looks odd, what to recommend.</h1>
+          <p class="lede">K-Means segments of 1,800 customers, three anomaly detectors, and an item-based restaurant recommender.</p></header>
+        <div class="segments" id="c-segments"></div>
+        <div class="grid">
+          <figure class="card span2" id="c-profile"></figure>
+          <figure class="card" id="c-k"></figure>
+          <figure class="card" id="c-dunn"></figure>
+          <figure class="card" id="c-anomaly"></figure>
+          <figure class="card" id="c-rec"></figure>
+        </div>
+      </section>
+
+      <!-- DATA -->
+      <section class="page" id="page-data" data-title="Data audit" hidden>
+        <header class="page-head"><p class="eyebrow">Part A</p><h1>From 12,400 messy rows to 11,960 clean orders.</h1>
+          <p class="lede">Six cleaning steps, a stratified 80/20 split, and statistics learned on the training set only.</p></header>
+        <div class="grid">
+          <figure class="card span2" id="a-clean"></figure>
+          <figure class="card" id="a-heat"></figure>
+          <figure class="card" id="a-corr"></figure>
+          <figure class="card span2" id="a-quality"></figure>
+        </div>
+      </section>
+
+      <!-- SYSTEM -->
+      <section class="page" id="page-system" data-title="System health" hidden>
+        <header class="page-head"><p class="eyebrow">Part E</p><h1>Served, gated, monitored and audited.</h1>
+          <p class="lede">The FastAPI service's load test, release gates, drift detection on a deliberately shifted test set, and the fairness audit by city.</p></header>
+        <div class="gates" id="gates"></div>
+        <div class="grid">
+          <figure class="card" id="e-latency"></figure>
+          <figure class="card" id="e-drift"></figure>
+          <figure class="card span2" id="e-fair"></figure>
+          <figure class="card span2" id="e-bands"></figure>
+        </div>
+      </section>
+
+      <footer class="foot">Fictional platform on synthetic data from <code>data/generate_data.py</code>; it uses no real company's data, policies or systems.
+        Rebuild with <code>python scripts/build_dashboard.py</code> and <code>PYTHONPATH=. python scripts/export_browser_models.py</code>.</footer>
+    </main>
+  </div>
+</div>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="data.js"></script>
+<script src="models.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
