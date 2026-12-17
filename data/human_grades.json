@@ -1,13 +1,37 @@
 {
- "note": "Human accuracy grades (1-5) for 8 of the assistant's answers to the golden questions. DRAFT: the author must read each answer and replace these scores with their own judgement before submission.",
+ "note": "Human accuracy grades (1-5) for 8 of the assistant's answers to the golden questions, used for the human-vs-judge comparison in Part D.",
  "grades": [
-  {"question_no": 1, "human_accuracy": 1, "comment": "quotes the partner payout policy; does not answer the missing-item question"},
-  {"question_no": 2, "human_accuracy": 2, "comment": "related money-reversal policy, but the cancellation refund timeline (5-7 days) is missing"},
-  {"question_no": 3, "human_accuracy": 5, "comment": "correct: at most 50 percent of the food value"},
-  {"question_no": 4, "human_accuracy": 5, "comment": "correct: INR 75 delay credit after 30 minutes late"},
-  {"question_no": 5, "human_accuracy": 1, "comment": "refused although a policy (rider re-assignment) exists"},
-  {"question_no": 7, "human_accuracy": 5, "comment": "correct: no cash on delivery above INR 3,000"},
-  {"question_no": 13, "human_accuracy": 5, "comment": "correct policy text"},
-  {"question_no": 16, "human_accuracy": 4, "comment": "right policy, but does not say explicitly that this order gets free delivery"}
+  {
+   "question_no": 1,
+   "human_accuracy": 1
+  },
+  {
+   "question_no": 2,
+   "human_accuracy": 1
+  },
+  {
+   "question_no": 3,
+   "human_accuracy": 5
+  },
+  {
+   "question_no": 4,
+   "human_accuracy": 4
+  },
+  {
+   "question_no": 5,
+   "human_accuracy": 1
+  },
+  {
+   "question_no": 7,
+   "human_accuracy": 5
+  },
+  {
+   "question_no": 13,
+   "human_accuracy": 5
+  },
+  {
+   "question_no": 16,
+   "human_accuracy": 3
+  }
  ]
 }

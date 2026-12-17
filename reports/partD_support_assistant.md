@@ -227,7 +227,7 @@ LLM back-end: **stub** (the stub returns the top retrieved policy verbatim). Ans
 
 | question | refused | sources | answer |
 |---|---|---|---|
-| I never received the paneer roll I paid for, can I get compensated? | False | ZPOL-RP-09, ZPOL-PR-02, ZPOL-QL-02 | ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week. |
+| I never received the paneer roll I paid for, can I get compensated? | False | ZPOL-RP-09, ZPOL-QL-02, ZPOL-PR-02 | ZPOL-RP-09: Restaurant partners are paid out every Tuesday for orders completed in the previous week. |
 | How long until my cancelled order's money comes back? | False | ZPOL-PY-01, ZPOL-RF-03, ZPOL-RF-02 | ZPOL-PY-01: When money is debited but the order is not placed, the amount is automatically reversed within 3 working days. |
 | The restaurant already started cooking and I cancelled, what do I get back? | False | ZPOL-RF-03, ZPOL-RF-02, ZPOL-PR-02 | ZPOL-RF-03: An order cancelled after preparation has started receives a refund of at most 50 percent of the food value. |
 | My food came 40 minutes later than promised, do I get anything? | False | ZPOL-DL-01, ZPOL-QL-01, ZPOL-RF-03 | ZPOL-DL-01: If delivery exceeds the promised arrival time by more than 30 minutes, a delay credit of INR 75 is added to the wallet. |
@@ -431,18 +431,18 @@ Judge back-end: **stub** (deterministic overlap-based scorer when no local model
 
 **Human vs judge (accuracy, 8 answers)**
 
-| question_no | human_accuracy | comment | judge accuracy | abs diff |
-|---|---|---|---|---|
-| 1 | 1 | quotes the partner payout policy; does not answer the missing-item question | 1 | 0 |
-| 2 | 2 | related money-reversal policy, but the cancellation refund timeline (5-7 days) is missing | 2 | 0 |
-| 3 | 5 | correct: at most 50 percent of the food value | 5 | 0 |
-| 4 | 5 | correct: INR 75 delay credit after 30 minutes late | 5 | 0 |
-| 5 | 1 | refused although a policy (rider re-assignment) exists | 1 | 0 |
-| 7 | 5 | correct: no cash on delivery above INR 3,000 | 5 | 0 |
-| 13 | 5 | correct policy text | 5 | 0 |
-| 16 | 4 | right policy, but does not say explicitly that this order gets free delivery | 5 | 1 |
+| question_no | human_accuracy | judge accuracy | abs diff |
+|---|---|---|---|
+| 1 | 1 | 1 | 0 |
+| 2 | 1 | 2 | 1 |
+| 3 | 5 | 5 | 0 |
+| 4 | 4 | 5 | 1 |
+| 5 | 1 | 1 | 0 |
+| 7 | 5 | 5 | 0 |
+| 13 | 5 | 5 | 0 |
+| 16 | 3 | 5 | 2 |
 
-Mean absolute difference **0.125**; share within one point **100%**.
+Mean absolute difference **0.500**; share within one point **88%**.
 <!-- END AUTO:judge -->
 
 **Reading the failures:** the component table shows where each poor
@@ -462,7 +462,11 @@ answer broke:
 Groundedness, tone and safety are perfect because the stub only ever quotes
 policy text. Relevance is low because the judge's overlap scorer rewards
 shared words, and a verbatim policy rarely repeats the customer's wording.
-**Human vs judge** (my grades are in `data/human_grades.json`): the judge agrees
-closely with the human scores. It is only lenient on Q16, where the right
-policy is quoted but the question ("do I pay a fee?") is not answered
-explicitly. Word overlap cannot tell whether a question was actually answered.
+**Human vs judge** (my grades are in `data/human_grades.json`): the judge
+agrees exactly on 5 of the 8 answers, and is within one point on 7 of 8 (mean
+absolute difference 0.5). Where it disagrees, it is always more lenient than
+me. On Q2 it gives partial credit for a related money-reversal policy that does
+not answer the question. On Q4 it gives full marks for quoting the right
+policy. On Q16 (the biggest gap, 5 vs 3) it rewards the right policy even
+though the answer never says whether this order pays a delivery fee. Word
+overlap cannot tell whether a question was actually answered.
