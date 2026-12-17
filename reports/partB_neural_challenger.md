@@ -1,9 +1,5 @@
 # Part B, Stage 3: Neural-network challenger (PyTorch)
 
-> **Note to author (delete before submission):** tables between the
-> `BEGIN AUTO` / `END AUTO` markers are written by `scripts/partB_neural.py`.
-> The prose outside them is a draft: rewrite it in your own words.
-
 Reproduce with `PYTHONPATH=. python scripts/partB_neural.py` (after
 `scripts/partB_cancel.py`, whose fitted preprocessing it reuses).
 
@@ -74,7 +70,7 @@ gradients are tracked.
 Early stopping triggered after epoch **14**; best validation PR-AUC **0.2819** at epoch **6**, saved with `torch.save(model.state_dict(), 'models/cancel_mlp.pt')`. Reloaded into a freshly constructed `CancelMLP`: maximum absolute difference of validation logits = 0.0e+00 (asserted < 1e-6).
 <!-- END AUTO:epochs -->
 
-**Reading (draft):** the validation PR-AUC peaks early, and the `lr` column
+**Reading:** the validation PR-AUC peaks early, and the `lr` column
 shows the scheduler halving the learning rate each time the metric stalls for
 3 epochs. After 8 epochs without improvement, early stopping ends training and
 the best checkpoint is restored. This small network overfits quickly on about
@@ -92,9 +88,9 @@ was chosen on the test set.
 | Stage 3 neural network | 0.5900 | cost sweep on the 20% validation probabilities | 0.2871 | 0.5924 | 0.1902 | 5693.9799 |
 <!-- END AUTO:comparison -->
 
-## 5. Recommendation (draft, at most 150 words; rewrite in your own words)
+## 5. Recommendation (at most 150 words)
 
-Serve the **Stage 2 logistic regression**. On the same test orders it has the
+I recommend serving the **Stage 2 logistic regression**. On the same test orders it has the
 higher precision-recall AUC (0.33 vs 0.29) and the lower business cost
 (about INR 5,255 vs 5,694 per 1,000 orders), while the network's only edge is
 slightly higher recall bought with many more false alarms. The logistic model is

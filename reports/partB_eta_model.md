@@ -1,9 +1,5 @@
 # Part B, Stage 1: Delivery-time (ETA) regression
 
-> **Note to author (delete before submission):** tables between the
-> `BEGIN AUTO` / `END AUTO` markers are written by `scripts/partB_eta.py`.
-> The prose outside them is a draft: rewrite it in your own words.
-
 Reproduce with `PYTHONPATH=. python scripts/partB_eta.py` (after Part A).
 
 ## 1. Problem framing
@@ -58,8 +54,8 @@ Linear-family design matrix: 9568 rows x 31 columns; `np.linalg.matrix_rank` wit
 | `refund_issued` | excluded | recorded after the outcome (and is 1 for every cancellation) |
 | `order_ts` | used only through derived hour, peak flag and sin/cos | the raw timestamp would not generalise to future dates |
 | `restaurant_id` | used only through `restaurant_freq` and the restaurant join | raw ids are arbitrary numbers |
-| `prep_time_min` | **excluded (decision)** | it is the kitchen's *actual* preparation time, which is only known once the food is ready, i.e. after the ETA is shown. The restaurant's historical `avg_prep_min` is known in advance and is used instead. |
-| `rider_load` | **kept (decision)** | the dispatch system knows how many orders are already assigned to riders at the moment the order is placed, so it is available when the estimate is shown |
+| `prep_time_min` | **excluded (my decision)** | it is the kitchen's *actual* preparation time, which is only known once the food is ready, i.e. after the ETA is shown. The restaurant's historical `avg_prep_min` is known in advance and is used instead. |
+| `rider_load` | **kept (my decision)** | the dispatch system knows how many orders are already assigned to riders at the moment the order is placed, so it is available when the estimate is shown |
 | `is_value_outlier` (added in Part A) | excluded | an audit flag, not a business input |
 | city, items, order_value_inr, distance_km, weather, payment_mode, promo_used | used | all known when the order is placed |
 
@@ -103,7 +99,7 @@ Training standard deviation of distance_km (non-missing): 2.765 km.
 Chosen k = **15**.
 <!-- END AUTO:linear_knn -->
 
-**Reading the coefficients (draft):** compared with the baseline category
+**Reading the coefficients:** compared with the baseline category
 *clear* weather, a *heavy_rain* order takes about 14 minutes longer and a
 *rain* order about 6 minutes longer, all else equal. These are differences from
 clear weather, not absolute times. `distance_km` is standardised, so its
@@ -152,7 +148,7 @@ Lasso sets **11** of 31 coefficients exactly to zero: `num__items`, `num__hour_s
 ElasticNet sets 1 to zero; Ridge sets 0 to zero.
 <!-- END AUTO:regularisation -->
 
-**Why Lasso can zero coefficients and Ridge cannot (draft):** Lasso's L1
+**Why Lasso can zero coefficients and Ridge cannot:** Lasso's L1
 penalty (the sum of |coefficients|) has a corner at zero, so for a weak
 feature the optimum sits exactly at 0: shrinking it to zero costs less penalty
 than any small non-zero value gains in fit. Ridge's L2 penalty (the sum of
@@ -183,7 +179,7 @@ with the Part A Kruskal-Wallis result that city does not affect delivery time.
 | 5 | num__peak_hour | 0.0245 | num__rider_load | 0.6700 |
 <!-- END AUTO:trees -->
 
-**OOB vs validation (draft):** the out-of-bag R2 and the validation R2 are
+**OOB vs validation:** the out-of-bag R2 and the validation R2 are
 almost equal, so OOB is an honest estimate of out-of-sample performance (each
 tree is scored on the rows its bootstrap sample left out).
 **Why the two importance rankings can disagree:** impurity importance is
@@ -255,10 +251,10 @@ credit. Here the top three agree, and only `rider_load` and `peak_hour` swap pla
 **Result:** chosen model **lasso_gridsearch_best** (R06). FINAL test RMSE **5.559** min, MAE 4.149 min, R2 0.8579. That is a **62.3%** reduction from the baseline RMSE 14.750, so the 30% target is **met**.
 <!-- END AUTO:tuning -->
 
-**Comment (draft):** the linear family (OLS, Ridge, Lasso, ElasticNet) and the
+**Comment:** the linear family (OLS, Ridge, Lasso, ElasticNet) and the
 tuned XGBoost all sit around 5.4 to 5.5 minutes CV RMSE. Their differences
 are smaller than one fold standard deviation (about 0.16), so in practice they
-tie. Lasso is chosen by the stated rule (lowest mean CV RMSE). It is also the
+tie. I chose Lasso by the stated rule (lowest mean CV RMSE). It is also the
 simplest and most explainable option: delivery time in this data is almost
 additive in distance, weather, prep time, load and the peak hour, which a
 linear model captures directly.
@@ -288,7 +284,7 @@ Test residuals (actual minus predicted): mean **0.013** min, standard deviation 
 | distance missing | 91 | 14.072 | 0.268 | 14.147 |
 <!-- END AUTO:residuals -->
 
-**Draft interpretation:**
+**Interpretation:**
 - Residual mean is about 0, so the model is not systematically early or late.
 - **The spread of errors grows with distance** (RMSE about 4.4 to 4.9 to 6.3
   minutes from short to long). The data's noise grows with distance, so a

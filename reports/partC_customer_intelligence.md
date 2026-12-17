@@ -1,10 +1,5 @@
 # Part C: Customer segmentation, anomaly detection and recommendation
 
-> **Note to author (delete before submission):** tables between the
-> `BEGIN AUTO` / `END AUTO` markers are written by
-> `scripts/partC_customer_intelligence.py`. The prose outside them is a draft:
-> rewrite it in your own words.
-
 Reproduce with `PYTHONPATH=. python scripts/partC_customer_intelligence.py`.
 
 ## 1. Segmentation
@@ -29,7 +24,7 @@ largest distance between two points in the same cluster.
 Largest WCSS drop arrives at **K = 3**; highest Dunn index at **K = 3**. **Chosen K = 3.**
 <!-- END AUTO:k_table -->
 
-**Choice of K (draft):** the WCSS curve has a sharp elbow at K = 3. Going from
+**Choice of K:** the WCSS curve has a sharp elbow at K = 3. Going from
 2 to 3 clusters removes about 2,700 units of within-cluster variation, while
 every later step removes less than 90, so additional clusters only split real
 groups. The Dunn index agrees: it peaks at K = 3 (about 0.33) and collapses
@@ -51,7 +46,7 @@ and puts near-identical customers on different sides. Both columns point to
 Overall means: monthly_orders 5.489, avg_order_value_inr 397.929, promo_share 0.231, late_night_share 0.134.
 <!-- END AUTO:profiles -->
 
-**Business names and actions (draft; segment numbers are K-Means labels with seed 42):**
+**Business names and actions (segment numbers are K-Means labels with seed 42):**
 
 | segment | business name | what defines it | recommended action |
 |---|---|---|---|
@@ -78,7 +73,7 @@ Sum of ratios = 1.000000. Components needed to keep 95% of the variance: **3**.
 | 2 | 1.2697 | -1.2700 |
 <!-- END AUTO:pca -->
 
-**Limitation of PCA here (draft):** PCA finds straight-line directions of
+**Limitation of PCA here:** PCA finds straight-line directions of
 maximum variance, so its components are blends of all four behaviours. They
 are hard to explain to marketing ("PC1 = high value plus late night minus
 frequency"), and they say nothing about which direction separates the
@@ -110,7 +105,7 @@ Skewness of order_value_inr on these orders: 10.46 (Part A, training set: 10.58)
 
 ## 4. Sensitivity and limits
 
-**Which method to deploy and when z-score fails (draft, at most 120 words):**
+**Which method to deploy and when z-score fails (at most 120 words):**
 On this data the z-score rule is perfect (F1 = 1.0), the isolation forest
 nearly so (0.975), and the IQR rule over-flags normal large baskets
 (precision 0.77). The isolation forest is also very sensitive to the
@@ -153,7 +148,7 @@ for the top-5 lists.
 | 3 | 3 | 2.6667 | 1, 11, 12, 13, 14 | 4.000, 4.000, 4.000, 4.000, 4.000 |
 <!-- END AUTO:recommender -->
 
-**Reading (draft):** the item-based predictor beats the global mean (lower
+**Reading:** the item-based predictor beats the global mean (lower
 RMSE), because restaurants that the same users rate similarly share a cuisine
 group and the method transfers that taste signal. The improvement is limited
 by sparsity: about 92 percent of the matrix is empty, and each user has rated

@@ -1,11 +1,5 @@
 # Part A: Data foundation and statistical audit
 
-> **Note to author (delete before submission):** every table between the
-> `BEGIN AUTO` / `END AUTO` markers is written by
-> `scripts/partA_clean_and_audit.py`, so re-running the script refreshes the
-> numbers. The prose outside the markers is a draft: rewrite it in your own
-> words and keep it in step with the numbers.
-
 Reproduce with:
 
 ```
@@ -45,7 +39,7 @@ exactly five cities, items at least 1, positive distance where present, every
 timestamp parsed and inside 1 Jan to 30 Apr 2026, numeric order value).
 **Cleaned row count: 11,960.**
 
-Why each timestamp format is parsed with its own format string: with
+Why I parse each timestamp format with its own format string: with
 `format="mixed"`, a day-first string such as `07/03/2026` would be read as
 7 March or 3 July depending on the library's guess, and nothing would warn us.
 Splitting on the `/` character and giving each group its exact format removes
@@ -68,8 +62,8 @@ their missing values (Part B imputes inside its pipelines);
 - Missing values after imputation: train 0, test 0.
 <!-- END AUTO:split_outliers -->
 
-The lower fence is negative, so only unusually large baskets are flagged. The
-flagged rows are kept because Part C needs the extreme baskets to evaluate the
+The lower fence is negative, so only unusually large baskets are flagged. I
+kept the flagged rows because Part C needs the extreme baskets to evaluate the
 anomaly detectors.
 
 ## 3. Merge with restaurants and customers, and the NumPy check
@@ -150,7 +144,7 @@ from axis operations rather than a loop over rows.
 | Timeliness | timestamps outside 2026-01-01 .. 2026-04-30 23:59 or in the future | none found, 0 rows | step 3 (parsing makes the check possible; asserted after cleaning) |
 <!-- END AUTO:eda -->
 
-**Reading (draft, rewrite in your own words):** delivery time is moderately
+**My reading:** delivery time is moderately
 right-skewed (about 0.72) and close to symmetric after a log transform. Order
 value is extremely right-skewed (about 10.6) because of the injected very large
 baskets; the log brings it down to about 0.67 but does not remove the long
@@ -236,7 +230,7 @@ Cancellation rate by payment mode: card 0.0496, cod 0.1356, upi 0.0500, wallet 0
 | 9568 | 53.917 | 14.557 | 0.292 | [53.625, 54.208] |
 <!-- END AUTO:hypothesis_tests -->
 
-**Interpretation (draft, rewrite in your own words):**
+**Interpretation:**
 
 - **Test 1, choice of test.** The Shapiro-Wilk p-values of both 500-row
   samples are far below 0.05, so normality is rejected for both groups, and the

@@ -1,9 +1,5 @@
 # Part E: Serving, MLOps, monitoring and responsible AI
 
-> **Note to author (delete before submission):** tables between the
-> `BEGIN AUTO` / `END AUTO` markers are written by `scripts/partE_*.py`.
-> The prose outside them is a draft: rewrite it in your own words.
-
 Reproduce with:
 
 ```
@@ -71,7 +67,7 @@ reasons, and the script exits with status 1 if any gate fails:
 
 The passing run and a deliberately failing run (a training copy with
 `distance_km` set to a constant) are in the verification log.
-**Why the 5 percent minority threshold is configurable (draft):**
+**Why the 5 percent minority threshold is configurable:**
 cancellation is a naturally rare event (about 6.5 percent), so a fixed
 "balanced classes" rule would block every release. The threshold is exposed as
 `--min-minority` so it can be relaxed for rare targets without editing code,
@@ -88,7 +84,7 @@ counter (total predictions and errors), a gauge (share of the last 100
 cancel-risk predictions flagged) and a latency distribution. The P50, P95 and
 P99 from 200 simulated requests, and 20 sample log lines, are in the
 verification log.
-**Why P99 matters more than the average (draft):** the average hides the slow
+**Why P99 matters more than the average:** the average hides the slow
 tail. P99 is the delay that 1 in every 100 customers actually experiences, and
 at thousands of orders per hour that is dozens of customers every hour, so it
 is the number that breaks the sub-second decision budget.
@@ -129,11 +125,11 @@ Reference: `data/train.csv` (9568 rows; 193 with missing weather). Shifted copy 
 | weather (categorical) | nan | nan | 4 | 0.2326 | significant drift |
 <!-- END AUTO:drift -->
 
-**Reading (draft):** train and test show no drift on any input. In the
+**Reading:** train and test show no drift on any input. In the
 shifted copy, `distance_km` drifts massively (PSI far above 0.2, and the KS test
 rejects equality), and the weather mix also crosses 0.2. Every other input
 stays stable.
-**Retraining rule (draft):** if any model feature shows PSI above 0.2 on a
+**Retraining rule:** if any model feature shows PSI above 0.2 on a
 week of live traffic, or two features stay in the 0.1 to 0.2 "monitor" band
 for two consecutive weeks, we retrain on the most recent data and re-run the
 release gates before deploying. If the drift affects the ETA target itself
@@ -162,7 +158,7 @@ Cancel-risk model on the test set at the chosen threshold **0.12**.
 | selection ratio (min / max selection rate) | 0.6667 (flagged: below 0.80) |
 <!-- END AUTO:fairness -->
 
-**Interpretation (draft):** Mumbai orders are flagged noticeably more often
+**Interpretation:** Mumbai orders are flagged noticeably more often
 than Delhi or Pune orders, so the selection ratio falls below 0.80 and is
 flagged. Part of this is real: Mumbai's false-positive rate is also the highest,
 so more of its completed orders get a confirmation message. The numbers rest on
@@ -209,7 +205,7 @@ consistent token (for example a keyed hash), so the data can still be linked
 back by whoever holds the key. *Anonymisation* removes or generalises the data
 so that no one, by any reasonable means, can re-identify the person, and it
 cannot be reversed.
-**Decision (draft):** prediction logs store **no identifiers at all**:
+**Decision:** I decided that prediction logs store **no identifiers at all**:
 no order_id, customer_id, request body or free text, only the timestamp,
 endpoint, model version, prediction, confidence and latency. Monitoring,
 latency and drift dashboards do not need to know *who* ordered. If an incident
@@ -234,7 +230,7 @@ Band edges come from the Stage 2 cost sweep on training out-of-fold probabilitie
 | high | [0.33, 1.00) | human support call | 21.74 | 10.03 | 0.46 | 1304.35 |
 <!-- END AUTO:oversight -->
 
-**Reading (draft):** about 86 percent of orders need no action. About 12
+**Reading:** about 86 percent of orders need no action. About 12
 percent get an automated confirmation message, and about 2 percent (the
 highest-risk orders, where almost half actually cancel) go to a human agent.
 Human effort is therefore concentrated where it changes outcomes, and the

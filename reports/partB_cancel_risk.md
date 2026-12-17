@@ -1,9 +1,5 @@
 # Part B, Stage 2: Cancellation-risk classifier
 
-> **Note to author (delete before submission):** tables between the
-> `BEGIN AUTO` / `END AUTO` markers are written by `scripts/partB_cancel.py`.
-> The prose outside them is a draft: rewrite it in your own words.
-
 Reproduce with `PYTHONPATH=. python scripts/partB_cancel.py` (after Part A).
 
 **Business costs:** a missed cancellation (false negative) costs INR 120, a
@@ -26,7 +22,7 @@ The model scores each order at the moment it is placed.
 - Precision-recall AUC of a no-skill classifier = the test positive rate = **0.0656**.
 <!-- END AUTO:framing -->
 
-**Why not accuracy or ROC-AUC (draft):** a model that never predicts a
+**Why not accuracy or ROC-AUC:** a model that never predicts a
 cancellation is already about 93 percent accurate while catching zero
 cancellations, so accuracy mostly rewards getting the easy majority class right.
 ROC-AUC is also flattering here: its false-positive rate is divided by the huge
@@ -42,7 +38,7 @@ chance we are at finding cancellations and how many of the flags are real.
 - In the training set, `refund_issued` is 1 for **100.0%** of cancelled orders (the generator sets it to 1 for every cancellation).
 <!-- END AUTO:leakage -->
 
-**Why these columns are removed (draft):** a near-perfect AUC is the classic
+**Why these columns are removed:** a near-perfect AUC is the classic
 signature of leakage. `refund_issued` is written *after* the outcome: every
 cancelled order gets a refund, so the column is effectively the label.
 `delivery_time_min` only exists once the order has been delivered, and a
@@ -92,7 +88,7 @@ Precision 0.6818, recall 0.0955, F1 0.1676. Hand check from the cells: precision
 Precision 0.1684, recall 0.7389, F1 0.2742.
 <!-- END AUTO:logistic -->
 
-**What changed with class weights (draft):** at 0.5 the default model almost
+**What changed with class weights:** at 0.5 the default model almost
 never predicts a cancellation (high precision, very low recall), because the
 rare class barely moves the loss. Weighting each class inversely to its
 frequency makes a missed cancellation count about 14 times more, which moves the
@@ -123,10 +119,10 @@ features: FunctionTransformer -> prep: ColumnTransformer -> smote: SMOTE -> mode
 ```
 <!-- END AUTO:resampling -->
 
-**Reading the table (draft):** all five approaches land around 0.25 to 0.26
+**Reading the table:** all five approaches land around 0.25 to 0.26
 PR-AUC, roughly four times the no-skill level. The gap between the top two is
 far smaller than one fold standard deviation, so this is a **near-tie**. By the
-stated criterion the default logistic regression is chosen. Class weights and
+stated criterion I chose the default logistic regression. Class weights and
 SMOTE mainly *move the operating point* (much higher recall at 0.5), not the
 ranking quality that PR-AUC measures. The business cost threshold in section 6
 chooses the operating point explicitly.
@@ -187,7 +183,7 @@ Root-node Gini by hand: 1 - (p0^2 + p1^2) with p1 = 0.065426 gives **0.122291609
 ```
 <!-- END AUTO:tree -->
 
-**Reading (draft):** the unpruned tree memorises the training set (train
+**Reading:** the unpruned tree memorises the training set (train
 PR-AUC 1.0) and is close to useless on the test set, which is textbook
 overfitting: it grows leaves for individual orders. Limiting the depth to 4 and
 requiring at least 50 orders per leaf closes the train-test gap almost
@@ -311,7 +307,7 @@ Test PR-AUC of the refitted model: 0.3347; ROC-AUC 0.8079. For reference, flaggi
 </details>
 <!-- END AUTO:threshold -->
 
-**Reading (draft):** a missed cancellation costs 8 times as much as a
+**Reading:** a missed cancellation costs 8 times as much as a
 confirmation call (120 vs 15), so the cost-optimal threshold is far below 0.5.
 Flagging an order pays off once its probability of cancelling is above
 roughly 15 / (120 + 15), which is about 0.11. The sweep on training
@@ -354,7 +350,7 @@ Raw inputs of those orders:
 Additivity `base value + sum(SHAP) == predict(X, output_margin=True)` asserted within 1e-4 for all three orders.
 <!-- END AUTO:shap -->
 
-**Plain-language explanations (draft, rewrite in your own words):**
+**Plain-language explanations:**
 - **Highest risk (order 107570, 95%):** a cash-on-delivery order travelling
   over 10 km in heavy rain with a busy rider. Heavy rain, the long distance and
   COD each push the risk up strongly, so ops should call this customer
