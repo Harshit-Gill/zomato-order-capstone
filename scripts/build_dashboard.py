@@ -227,7 +227,18 @@ drift = tables(auto_block(E, "drift"))
 fair = tables(auto_block(E, "fairness"))
 ov = tables(auto_block(E, "oversight"))[0]
 overall = {r["metric"]: r["value"] for r in lt[0]}
+vtext = (ROOT / VLOG).read_text(encoding="utf-8")
+gate_run = vtext.split("**Passing run", 1)[1].split("ALL GATES PASSED", 1)[0]
+gates = []
+for line in gate_run.splitlines():
+    m = re.match(r"\[(PASS|FAIL)\] (.+)", line.strip())
+    if m:
+        gates.append({"status": m.group(1), "gate": m.group(2), "reasons": []})
+    elif line.strip().startswith("- ") and gates:
+        gates[-1]["reasons"].append(line.strip()[2:])
+assert len(gates) == 3, gates
 data["E"] = {
+    "gates": gates,
     "latency": {k: num(overall[f"{k} latency"]) for k in ("P50", "P95", "P99")},
     "requests": int(num(overall["requests"])),
     "endpoints": [{"endpoint": r["endpoint"], "n": int(r["requests"]), "p50": num(r["p50"]),

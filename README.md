@@ -37,9 +37,23 @@ A full run from a fresh clone takes about 2.5 minutes on a CPU and reproduces ev
 
 ## Results dashboard
 
-`dashboard/index.html` is a single-page summary of every Part's results: headline numbers, the model comparisons, a cancellation-threshold explorer, customer segments, the support-assistant evaluation, and the serving, drift and fairness checks. Open it in any browser; it needs no server, no internet and no extra packages.
+This is an optional extra on top of the required deliverables. `dashboard/index.html` is a small app that opens in any browser with no server and no extra packages. It has a sidebar with these pages:
 
-All of its numbers come from `dashboard/data.js`, which `python scripts/build_dashboard.py` writes by reading the generated tables in `reports/`, `docs/verification_log.md` and `experiments/experiment_log.csv`. Re-run that script after the pipeline above and the dashboard shows the new results.
+- **Overview**: headline numbers from every Part, a live sample order and the main decisions.
+- **Delivery time** and **Cancellation risk**: edit an order and the saved models (`models/eta_pipeline.joblib`, `models/cancel_pipeline.joblib`) score it instantly, with the terms that moved the result, "what if" scenarios, and the Part B evaluation charts.
+- **AI support**: a chat with the Part D assistant. Every message goes through the same steps as `app/assistant.py`: injection checks, moderation, the hybrid policy search with the 0.25 refusal threshold, then the answer and the output filter. A side panel shows what each step did. Part D's evaluation charts sit below the chat.
+- **Customer insights**, **Data audit** and **System health**: Parts C, A and E, including the three release gates.
+
+By default the chat answers the way the project's stub model does, by quoting the top policy. The "Turn on AI" button downloads Qwen 2.5 0.5B Instruct (about 500 MB, once) and runs it in the browser, on the GPU when one is available and otherwise on the CPU. It then writes the replies from the retrieved policies with `prompts/rag_answer.txt`, and the exact policy is still shown under each answer. This needs an internet connection and a recent Chrome or Edge.
+
+How it is built:
+
+- `python scripts/build_dashboard.py` writes `dashboard/data.js` from the generated tables in `reports/`, `docs/verification_log.md` and `experiments/experiment_log.csv`.
+- `PYTHONPATH=. python scripts/export_browser_models.py` writes `dashboard/models.js` (the two linear pipelines' coefficients, scalers and encoders, the restaurant profiles and the policy search index) and `dashboard/check_cases.json` (Python's own predictions and rankings for test cases).
+- `dashboard/engine.js` repeats the feature building, the preprocessing, both models, the retrievers and the guardrails in JavaScript.
+- `node scripts/check_browser_models.mjs` compares the browser version with Python: ETA within 1e-13 minutes, cancellation probability within 1e-15, the same policy rankings for 24 questions, and the same guardrail results as the Part D tables.
+
+Re-run the two Python scripts after the pipeline above and the dashboard shows the new results.
 
 ## Running the API (for a new engineer)
 
@@ -69,8 +83,8 @@ The project was built on a machine where huggingface.co could not be reached, so
 |---|---|
 | `data/` | `generate_data.py` and every file it writes; `train.csv`, `test.csv`, `train_imputed.csv`, `test_imputed.csv` (Part A); `oos_questions.json` and `human_grades.json` (Part D) |
 | `src/` | importable modules: `cleaning.py` (Part A), `features.py` (`build_features`, preprocessing), `customer_intel.py` (Part C), `report_utils.py` |
-| `scripts/` | `partA_clean_and_audit.py`, `partB_eta.py`, `partB_cancel.py`, `partB_neural.py`, `partC_customer_intelligence.py`, `partD_triage.py`, `partD_build_index.py`, `partD_retrieval.py`, `partD_assistant_eval.py`, `partE_load_test.py`, `partE_drift.py`, `partE_responsible_ai.py`, `build_dashboard.py` |
-| `dashboard/` | `index.html`, `style.css`, `app.js` (the results dashboard) and the generated `data.js` |
+| `scripts/` | `partA_clean_and_audit.py`, `partB_eta.py`, `partB_cancel.py`, `partB_neural.py`, `partC_customer_intelligence.py`, `partD_triage.py`, `partD_build_index.py`, `partD_retrieval.py`, `partD_assistant_eval.py`, `partE_load_test.py`, `partE_drift.py`, `partE_responsible_ai.py`, `build_dashboard.py`, `export_browser_models.py`, `check_browser_models.mjs` |
+| `dashboard/` | `index.html`, `style.css`, `app.js`, `engine.js` (the dashboard app) and the generated `data.js`, `models.js`, `check_cases.json` |
 | `reports/` | one Markdown report per Part / stage |
 | `experiments/` | `experiment_log.csv` (Part B Stage 1) |
 | `models/` | `eta_pipeline.joblib`, `cancel_pipeline.joblib`, `cancel_threshold.json`, `cancel_mlp.pt` |

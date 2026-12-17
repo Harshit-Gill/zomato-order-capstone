@@ -2382,6 +2382,30 @@ window.DASHBOARD_DATA = {
   "judge_mad": 0.5
  },
  "E": {
+  "gates": [
+   {
+    "status": "PASS",
+    "gate": "data-quality gate",
+    "reasons": [
+     "9568 rows x 31 features, no missing, binary target, no constant feature, minority share 0.0654 >= 0.05"
+    ]
+   },
+   {
+    "status": "PASS",
+    "gate": "model gate",
+    "reasons": [
+     "ETA test RMSE 5.559 vs baseline 14.750: 62.3% better (OK, need >= 30%)",
+     "cancel-risk PR-AUC 0.3347 vs 2.0 x positive rate 0.0656 = 0.1313 (OK); no NaN probabilities: OK"
+    ]
+   },
+   {
+    "status": "PASS",
+    "gate": "output gate",
+    "reasons": [
+     "labels in {0, 1}; all 2392 ETA predictions positive (min 22.02)"
+    ]
+   }
+  ],
   "latency": {
    "P50": 7.55,
    "P95": 9.02,
