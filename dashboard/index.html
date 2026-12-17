@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Intelligence Platform: results dashboard</title>
+<meta name="claude:search" content="A one-page results dashboard for a food-delivery machine-learning capstone, covering data cleaning, delivery-time and cancellation models, customer segments, an LLM support assistant, and API serving, drift and fairness checks. Readers scroll through headline figures and charts and drag a slider to see how the cancellation threshold changes cost. Warm paper background with serif headings and blue and orange charts, in light and dark themes.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#overview">Skip to content</a>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">OI</span>
+    <div>
+      <strong>Order Intelligence Platform</strong>
+      <span>Capstone results dashboard, Parts A to E</span>
+    </div>
+  </div>
+  <nav aria-label="Sections" id="nav">
+    <a href="#overview">Overview</a>
+    <a href="#part-a">A · Data</a>
+    <a href="#part-b-eta">B · Delivery time</a>
+    <a href="#part-b-cancel">B · Cancellation</a>
+    <a href="#part-c">C · Customers</a>
+    <a href="#part-d">D · Support AI</a>
+    <a href="#part-e">E · Serving</a>
+  </nav>
+  <button id="theme" class="theme" type="button" aria-label="Switch colour theme">Dark</button>
+</header>
+
+<main id="main">
+
+<section id="overview" class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Food delivery · machine learning · LLM support · MLOps</p>
+    <h1>From 12,400 messy orders to a served, monitored platform.</h1>
+    <p class="lede">Every figure on this page is read from the generated tables in the repository's
+    reports, by <code>scripts/build_dashboard.py</code>. All data is synthetic, produced by
+    <code>data/generate_data.py</code>.</p>
+  </div>
+  <ol class="pipeline" aria-label="Project pipeline">
+    <li><b>A</b><span>Clean &amp; audit</span></li>
+    <li><b>B</b><span>ETA &amp; cancel models</span></li>
+    <li><b>C</b><span>Segments, anomalies, recommender</span></li>
+    <li><b>D</b><span>Triage &amp; grounded assistant</span></li>
+    <li><b>E</b><span>API, gates, drift, fairness</span></li>
+  </ol>
+  <div class="kpis" id="kpis"></div>
+  <div class="decisions card" id="decisions"></div>
+</section>
+
+<section id="part-a">
+  <header class="sec-head"><span class="tag">Part A</span><h2>Data cleaning and statistical audit</h2>
+  <p>Six cleaning steps, a stratified 80/20 split, and statistics learned on the training set only.</p></header>
+  <div class="grid">
+    <figure class="card span2" id="a-clean"></figure>
+    <figure class="card" id="a-heat"></figure>
+    <figure class="card" id="a-corr"></figure>
+    <figure class="card span2" id="a-quality"></figure>
+  </div>
+</section>
+
+<section id="part-b-eta">
+  <header class="sec-head"><span class="tag">Part B · Stage 1</span><h2>Delivery-time (ETA) regression</h2>
+  <p>Twelve logged experiments, each scored by 5-fold cross-validation. The lowest CV RMSE wins, and it is tested once.</p></header>
+  <div class="grid">
+    <figure class="card span2" id="eta-runs"></figure>
+    <figure class="card" id="eta-knn"></figure>
+    <figure class="card" id="eta-alpha"></figure>
+    <figure class="card" id="eta-imp"></figure>
+    <figure class="card" id="eta-band"></figure>
+  </div>
+</section>
+
+<section id="part-b-cancel">
+  <header class="sec-head"><span class="tag">Part B · Stages 2 &amp; 3</span><h2>Cancellation risk</h2>
+  <p>Only 6.5% of orders are cancelled, so accuracy is useless here: a model that never flags anything scores <span id="dummy-acc"></span>.
+  The decision threshold is set by cost instead.</p></header>
+  <div class="grid">
+    <figure class="card span2 interactive" id="c-threshold"></figure>
+    <figure class="card" id="c-approaches"></figure>
+    <figure class="card" id="c-shap"></figure>
+    <figure class="card" id="c-nn"></figure>
+    <figure class="card" id="c-tree"></figure>
+  </div>
+</section>
+
+<section id="part-c">
+  <header class="sec-head"><span class="tag">Part C</span><h2>Customer intelligence</h2>
+  <p>K-Means segments of 1,800 customers, three anomaly detectors, and an item-based restaurant recommender.</p></header>
+  <div class="segments" id="c-segments"></div>
+  <div class="grid">
+    <figure class="card span2" id="c-profile"></figure>
+    <figure class="card" id="c-k"></figure>
+    <figure class="card" id="c-dunn"></figure>
+    <figure class="card" id="c-anomaly"></figure>
+    <figure class="card" id="c-rec"></figure>
+  </div>
+</section>
+
+<section id="part-d">
+  <header class="sec-head"><span class="tag">Part D</span><h2>LLM support assistant</h2>
+  <p>Ticket triage, retrieval over 18 help-centre policies, a refusal threshold, two layers of guardrails, and an LLM judge checked against human grades.
+  The language model is a deterministic stub, because the model hub could not be reached on the build machine.</p></header>
+  <div class="grid">
+    <figure class="card" id="d-retrievers"></figure>
+    <figure class="card" id="d-sweep"></figure>
+    <figure class="card span2" id="d-ranks"></figure>
+    <figure class="card" id="d-guard"></figure>
+    <figure class="card" id="d-triage"></figure>
+    <figure class="card" id="d-judge"></figure>
+    <figure class="card" id="d-human"></figure>
+    <figure class="card span2" id="d-output"></figure>
+  </div>
+</section>
+
+<section id="part-e">
+  <header class="sec-head"><span class="tag">Part E</span><h2>Serving, monitoring and responsible AI</h2>
+  <p>A FastAPI service with release gates, a 200-request load test, drift detection on a deliberately shifted copy of the test set, and a fairness audit by city.</p></header>
+  <div class="grid">
+    <figure class="card" id="e-latency"></figure>
+    <figure class="card" id="e-drift"></figure>
+    <figure class="card span2" id="e-fair"></figure>
+    <figure class="card span2" id="e-bands"></figure>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p>Built from the repository's own outputs. Rebuild with <code>python scripts/build_dashboard.py</code>.
+  Fictional platform on synthetic data; it uses no real company's data, policies or systems.</p>
+</footer>
+
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -35,6 +35,12 @@ no real Zomato data, policy or system is involved.
 
 A full run from a fresh clone takes about 2.5 minutes on a CPU and reproduces every committed file byte for byte (see `docs/verification_log.md`, section 5). Steps 3 to 15 depend on the files written by the earlier steps, so run them in this order. Step 8 must run before 9, 10, 11 and 13 (it builds the gitignored Chroma store).
 
+## Results dashboard
+
+`dashboard/index.html` is a single-page summary of every Part's results: headline numbers, the model comparisons, a cancellation-threshold explorer, customer segments, the support-assistant evaluation, and the serving, drift and fairness checks. Open it in any browser; it needs no server, no internet and no extra packages.
+
+All of its numbers come from `dashboard/data.js`, which `python scripts/build_dashboard.py` writes by reading the generated tables in `reports/`, `docs/verification_log.md` and `experiments/experiment_log.csv`. Re-run that script after the pipeline above and the dashboard shows the new results.
+
 ## Running the API (for a new engineer)
 
 ```
@@ -63,7 +69,8 @@ The project was built on a machine where huggingface.co could not be reached, so
 |---|---|
 | `data/` | `generate_data.py` and every file it writes; `train.csv`, `test.csv`, `train_imputed.csv`, `test_imputed.csv` (Part A); `oos_questions.json` and `human_grades.json` (Part D) |
 | `src/` | importable modules: `cleaning.py` (Part A), `features.py` (`build_features`, preprocessing), `customer_intel.py` (Part C), `report_utils.py` |
-| `scripts/` | `partA_clean_and_audit.py`, `partB_eta.py`, `partB_cancel.py`, `partB_neural.py`, `partC_customer_intelligence.py`, `partD_triage.py`, `partD_build_index.py`, `partD_retrieval.py`, `partD_assistant_eval.py`, `partE_load_test.py`, `partE_drift.py`, `partE_responsible_ai.py` |
+| `scripts/` | `partA_clean_and_audit.py`, `partB_eta.py`, `partB_cancel.py`, `partB_neural.py`, `partC_customer_intelligence.py`, `partD_triage.py`, `partD_build_index.py`, `partD_retrieval.py`, `partD_assistant_eval.py`, `partE_load_test.py`, `partE_drift.py`, `partE_responsible_ai.py`, `build_dashboard.py` |
+| `dashboard/` | `index.html`, `style.css`, `app.js` (the results dashboard) and the generated `data.js` |
 | `reports/` | one Markdown report per Part / stage |
 | `experiments/` | `experiment_log.csv` (Part B Stage 1) |
 | `models/` | `eta_pipeline.joblib`, `cancel_pipeline.joblib`, `cancel_threshold.json`, `cancel_mlp.pt` |
